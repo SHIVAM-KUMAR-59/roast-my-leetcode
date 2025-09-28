@@ -1,9 +1,8 @@
-// pages/api/roast.js
 import { prisma } from '@/lib/prisma'
 
 const LEETCODE_GRAPHQL = 'https://leetcode.com/graphql'
-const HUGGINGFACE_API =
-  'https://api-inference.huggingface.co/models/YOUR_MODEL_NAME'
+const MODEL_NAME = process.env.HUGGING_FACE_MODEL_NAME
+const HUGGINGFACE_API = `https://api-inference.huggingface.co/models/${MODEL_NAME}`
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -77,14 +76,18 @@ export default async function handler(req, res) {
       Problems Solved: ${platformResponse.submitStats.acSubmissionNum[0].count}
     `
 
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 25000)
+
     const roastResponse = await fetch(HUGGINGFACE_API, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${process.env.HUGGINGFACE_API_KEY}`,
+        Authorization: `Bearer ${process.env.HUGGING_FACE_API_KEY}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({ inputs: roastPrompt }),
-    })
+      signal: controller.signal,
+    }).finally(() => clearTimeout(timeout))
 
     const roastData = await roastResponse.json()
     if (roastData.error) {
