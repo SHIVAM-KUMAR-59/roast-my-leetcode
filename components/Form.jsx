@@ -336,9 +336,6 @@ const Form = () => {
                       Your Roast is Ready!
                     </h2>
                   </div>
-                  <div className="px-3 py-1 bg-red-500/20 text-red-300 text-xs rounded-full border border-red-500/30 font-medium">
-                    🌶️ SPICY
-                  </div>
                 </div>
 
                 <div className="bg-black/40 backdrop-blur-sm rounded-lg p-5 mb-4 border border-white/10">
@@ -365,32 +362,13 @@ const Form = () => {
               </div>
             </div>
 
-            <div className="flex items-center justify-between bg-gradient-to-r from-white/5 to-white/10 rounded-xl p-4 border border-white/20 backdrop-blur-sm">
-              <div className="flex items-center space-x-3">
-                <button
-                  onClick={toggleLike}
-                  className={`flex items-center space-x-2 px-4 py-2.5 rounded-xl transition-all duration-300 font-medium text-sm border ${
-                    isLiked
-                      ? 'bg-gradient-to-r from-red-500/20 to-pink-500/20 text-red-300 border-red-400/30 shadow-lg shadow-red-500/10'
-                      : 'bg-white/10 text-gray-300 hover:bg-white/20 border-white/20 hover:border-white/30 hover:text-white'
-                  } transform hover:scale-105`}
-                >
-                  <Heart
-                    size={16}
-                    className={isLiked ? 'fill-current text-red-400' : ''}
-                  />
-                  <span>{isLiked ? 'Liked' : 'Like'}</span>
-                </button>
-              </div>
-
-              <button
-                onClick={downloadRoast}
-                className="flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500/20 to-green-500/20 text-emerald-300 hover:from-emerald-500/30 hover:to-green-500/30 hover:text-emerald-200 transition-all duration-300 font-medium text-sm border border-emerald-400/30 shadow-lg shadow-emerald-500/10 transform hover:scale-105"
-              >
-                <Download size={16} />
-                <span>Download</span>
-              </button>
-            </div>
+            <button
+              onClick={downloadRoast}
+              className="flex w-full items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500/20 to-green-500/20 text-emerald-300 hover:from-emerald-500/30 hover:to-green-500/30 hover:text-emerald-200 transition-all duration-300 font-medium text-sm border border-emerald-400/30 shadow-lg shadow-emerald-500/10 transform hover:scale-105"
+            >
+              <Download size={16} />
+              <span>Download</span>
+            </button>
 
             <div className="space-y-4">
               <div className="flex space-x-4">

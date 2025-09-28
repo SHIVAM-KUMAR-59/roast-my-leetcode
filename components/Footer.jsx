@@ -1,4 +1,4 @@
-import { Github, Linkedin, Twitter, Mail } from 'lucide-react'
+import { Github, Linkedin, Twitter } from 'lucide-react'
 
 const Footer = () => {
   return (
@@ -52,17 +52,6 @@ const Footer = () => {
               <Github
                 size={16}
                 className="text-white/70 group-hover:text-white transition-colors duration-300"
-              />
-            </a>
-
-            <a
-              href="mailto:shivamkumardev01@gmail.com"
-              className="group flex items-center justify-center w-10 h-10 rounded-lg bg-white/10 hover:bg-green-500/20 border border-white/10 hover:border-green-500/30 transition-all duration-300 hover:scale-110"
-              title="Email"
-            >
-              <Mail
-                size={16}
-                className="text-white/70 group-hover:text-green-400 transition-colors duration-300"
               />
             </a>
           </div>
