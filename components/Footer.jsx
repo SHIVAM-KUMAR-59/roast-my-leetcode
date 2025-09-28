@@ -1,9 +1,8 @@
-import React from 'react'
 import { Github, Linkedin, Twitter, Mail } from 'lucide-react'
 
 const Footer = () => {
   return (
-    <footer className="absolute bottom-0 z-10 py-6 px-4  w-full">
+    <footer className="relative z-10 py-6 px-4 w-full mt-auto">
       <div className="max-w-4xl mx-auto">
         {/* Divider */}
         <div className="w-full h-px bg-gradient-to-r from-transparent via-white/20 to-transparent mb-6"></div>
@@ -69,7 +68,7 @@ const Footer = () => {
           </div>
 
           {/* Copyright */}
-          <p className="text-white/50 text-xs">© 2024 All rights reserved</p>
+          <p className="text-white/50 text-xs">© 2025 All rights reserved</p>
         </div>
       </div>
     </footer>

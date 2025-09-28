@@ -472,26 +472,10 @@ const Form = () => {
               </div>
 
               <div className="flex space-x-3">
-                <button
-                  onClick={() => {
-                    navigator.clipboard.writeText(roastData.roast)
-                    showAlert(
-                      'success',
-                      'Copied!',
-                      'Roast copied to clipboard',
-                      2000,
-                    )
-                  }}
-                  className="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-medium py-2.5 rounded-lg transition duration-200 flex items-center justify-center space-x-2 text-sm shadow-md"
-                >
-                  <Copy size={16} />
-                  <span>Copy Text</span>
-                </button>
-
-                <div className="relative">
+                <div className="relative w-full">
                   <button
                     onClick={() => setShowShareMenu(!showShareMenu)}
-                    className="px-4 py-2.5 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-medium rounded-lg transition duration-200 flex items-center space-x-2 text-sm shadow-md"
+                    className="w-full text-center px-4 py-2.5 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-medium rounded-lg transition duration-200 flex items-center justify-center space-x-2 text-sm shadow-md"
                   >
                     <Share2 size={16} />
                     <span>Share</span>
