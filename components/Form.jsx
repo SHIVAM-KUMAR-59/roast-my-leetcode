@@ -410,7 +410,7 @@ const Form = () => {
 
   return (
     <>
-      <div className="relative border border-white/20 shadow-xl rounded-2xl p-8 w-full max-w-md bg-white/5 backdrop-blur-lg">
+      <div className="relative border border-white/20 max-w-md mx-auto md:min-w-lg shadow-xl rounded-2xl p-8 bg-white/5 backdrop-blur-lg">
         <h1 className="text-2xl font-bold text-center text-white mb-6">
           Roast My LeetCode 👀🔥
         </h1>

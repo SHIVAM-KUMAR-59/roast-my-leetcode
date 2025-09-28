@@ -25,7 +25,7 @@ export default function Home() {
       <div className="relative z-10 flex flex-col min-h-screen">
         {/* Form container - takes remaining space and centers form */}
         <div className="flex-1 flex items-center justify-center p-4 pb-32 sm:pb-24">
-          <div className="w-full max-w-md">
+          <div className="w-full">
             <Form />
           </div>
         </div>
