@@ -131,18 +131,7 @@ function analyzeUserData(platformResponse) {
   const languages = platformResponse.languageProblemCount || []
   const badges = platformResponse.badges || []
 
-  // Calculate basic metrics that we can always get
-  const totalSolved =
-    submitStats.acSubmissionNum?.reduce((sum, stat) => sum + stat.count, 0) || 0
-  const totalAttempts =
-    submitStats.totalSubmissionNum?.reduce(
-      (sum, stat) => sum + stat.count,
-      0,
-    ) || 0
-  const successRate =
-    totalAttempts > 0 ? Math.round((totalSolved / totalAttempts) * 100) : 0
-
-  // Get difficulty breakdown
+  // 1️⃣ Total solved by difficulty
   const easyCount =
     submitStats.acSubmissionNum?.find((stat) => stat.difficulty === 'Easy')
       ?.count || 0
@@ -153,7 +142,19 @@ function analyzeUserData(platformResponse) {
     submitStats.acSubmissionNum?.find((stat) => stat.difficulty === 'Hard')
       ?.count || 0
 
-  // Analyze language preferences if available
+  const totalSolved = easyCount + mediumCount + hardCount
+
+  // 2️⃣ Total attempts
+  const totalAttempts =
+    submitStats.totalSubmissionNum?.reduce(
+      (sum, stat) => sum + stat.count,
+      0,
+    ) || totalSolved // fallback if totalSubmissionNum missing
+
+  const successRate =
+    totalAttempts > 0 ? Math.round((totalSolved / totalAttempts) * 100) : 0
+
+  // 3️⃣ Language analysis
   const topLanguages =
     languages.length > 0
       ? languages
@@ -163,7 +164,7 @@ function analyzeUserData(platformResponse) {
           .join(', ')
       : 'Unknown languages'
 
-  // Create weakness analysis based on difficulty distribution
+  // 4️⃣ Weakness analysis
   let weaknessAnalysis = 'all areas'
   if (hardCount === 0 && mediumCount < 5) {
     weaknessAnalysis = 'anything beyond easy problems'
@@ -173,7 +174,7 @@ function analyzeUserData(platformResponse) {
     weaknessAnalysis = 'progressing beyond comfort zone'
   }
 
-  // Skills analysis
+  // 5️⃣ Skills analysis
   const skillsList = profile.skillTags?.slice(0, 5)?.join(', ') || 'None listed'
 
   return {
