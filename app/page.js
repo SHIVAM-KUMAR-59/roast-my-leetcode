@@ -29,9 +29,6 @@ export default function Home() {
             <Form />
           </div>
         </div>
-
-        {/* Footer - positioned at bottom */}
-        <Footer />
       </div>
     </div>
   )

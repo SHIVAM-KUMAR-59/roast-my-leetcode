@@ -17,6 +17,7 @@ import {
   Linkedin,
   Link,
 } from 'lucide-react'
+import Footer from './Footer'
 
 const Form = () => {
   const [formData, setFormData] = useState({
@@ -579,6 +580,7 @@ const Form = () => {
             </div>
           </div>
         )}
+        <Footer />
       </div>
 
       {alert && (
