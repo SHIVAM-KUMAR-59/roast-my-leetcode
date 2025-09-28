@@ -13,11 +13,8 @@ import {
   Copy,
   Download,
   Heart,
-  Bookmark,
   ExternalLink,
   Linkedin,
-  Facebook,
-  Mail,
   Link,
 } from 'lucide-react'
 
@@ -170,23 +167,6 @@ const Form = () => {
     setShowShareMenu(false)
   }
 
-  const shareToFacebook = () => {
-    const url = window.location.href
-    const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-      url,
-    )}&quote=${encodeURIComponent(
-      `🔥 Got roasted on my coding skills!\n\n"${roastData.roast}"\n\n#CodingLife #Programming`,
-    )}`
-    window.open(facebookUrl, '_blank')
-    showAlert(
-      'success',
-      'Shared to Facebook!',
-      'Your roast is being shared! 📘',
-      3000,
-    )
-    setShowShareMenu(false)
-  }
-
   const shareToWhatsApp = () => {
     const text = `🔥 Just got brutally roasted on my coding skills! 😅\n\n"${roastData.roast}"\n\nWant to get roasted too? Check out: ${window.location.href}`
     const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(text)}`
@@ -195,22 +175,6 @@ const Form = () => {
       'success',
       'Shared to WhatsApp!',
       'Your roast is being shared! 💬',
-      3000,
-    )
-    setShowShareMenu(false)
-  }
-
-  const shareViaEmail = () => {
-    const subject = 'Check out my LeetCode roast! 🔥'
-    const body = `Hey!\n\nI just got roasted on my coding skills and thought you'd find it funny:\n\n"${roastData.roast}"\n\nWant to get your own roast? Check it out: ${window.location.href}\n\nCheers!`
-    const emailUrl = `mailto:?subject=${encodeURIComponent(
-      subject,
-    )}&body=${encodeURIComponent(body)}`
-    window.location.href = emailUrl
-    showAlert(
-      'success',
-      'Email Ready!',
-      'Email client opened with your roast! 📧',
       3000,
     )
     setShowShareMenu(false)
@@ -266,16 +230,6 @@ const Form = () => {
       'success',
       isLiked ? 'Unliked!' : 'Liked!',
       isLiked ? 'Removed from favorites' : 'Added to favorites! ❤️',
-      2000,
-    )
-  }
-
-  const toggleSave = () => {
-    setIsSaved(!isSaved)
-    showAlert(
-      'success',
-      isSaved ? 'Unsaved!' : 'Saved!',
-      isSaved ? 'Removed from saved roasts' : 'Saved for later! 📚',
       2000,
     )
   }
@@ -345,17 +299,17 @@ const Form = () => {
             <button
               onClick={onSubmitHandler}
               disabled={loading || !formData.username.trim()}
-              className="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-lg transition duration-200 flex items-center justify-center space-x-2"
+              className="w-full bg-gradient-to-r from-purple-500 via-purple-600 to-purple-700 hover:from-purple-600 hover:via-purple-700 hover:to-purple-800 disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed text-white font-bold py-4 rounded-xl transition-all duration-300 flex items-center justify-center space-x-3 shadow-lg hover:shadow-purple-500/25 hover:shadow-xl transform hover:scale-[1.02] border border-purple-400/20"
             >
               {loading ? (
                 <>
-                  <Loader2 size={20} className="animate-spin" />
-                  <span>Generating Roast...</span>
+                  <Loader2 size={22} className="animate-spin" />
+                  <span className="text-lg">Generating Roast...</span>
                 </>
               ) : (
                 <>
-                  <Flame size={20} />
-                  <span>Roast Me</span>
+                  <Flame size={22} className="text-orange-300" />
+                  <span className="text-lg">Roast My Code!</span>
                 </>
               )}
             </button>
@@ -410,223 +364,211 @@ const Form = () => {
               </div>
             </div>
 
-            <div className="flex items-center justify-between bg-white/5 rounded-lg p-3 border border-white/10">
-              <div className="flex items-center space-x-4">
+            <div className="flex items-center justify-between bg-gradient-to-r from-white/5 to-white/10 rounded-xl p-4 border border-white/20 backdrop-blur-sm">
+              <div className="flex items-center space-x-3">
                 <button
                   onClick={toggleLike}
-                  className={`flex items-center space-x-1 px-3 py-1.5 rounded-full transition-all duration-200 ${
+                  className={`flex items-center space-x-2 px-4 py-2.5 rounded-xl transition-all duration-300 font-medium text-sm border ${
                     isLiked
-                      ? 'bg-red-500/20 text-red-300 border border-red-500/30'
-                      : 'bg-white/10 text-gray-300 hover:bg-white/20'
-                  }`}
+                      ? 'bg-gradient-to-r from-red-500/20 to-pink-500/20 text-red-300 border-red-400/30 shadow-lg shadow-red-500/10'
+                      : 'bg-white/10 text-gray-300 hover:bg-white/20 border-white/20 hover:border-white/30 hover:text-white'
+                  } transform hover:scale-105`}
                 >
-                  <Heart size={14} className={isLiked ? 'fill-current' : ''} />
-                  <span className="text-xs font-medium">
-                    {isLiked ? 'Liked' : 'Like'}
-                  </span>
-                </button>
-
-                <button
-                  onClick={toggleSave}
-                  className={`flex items-center space-x-1 px-3 py-1.5 rounded-full transition-all duration-200 ${
-                    isSaved
-                      ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
-                      : 'bg-white/10 text-gray-300 hover:bg-white/20'
-                  }`}
-                >
-                  <Bookmark
-                    size={14}
-                    className={isSaved ? 'fill-current' : ''}
+                  <Heart
+                    size={16}
+                    className={isLiked ? 'fill-current text-red-400' : ''}
                   />
-                  <span className="text-xs font-medium">
-                    {isSaved ? 'Saved' : 'Save'}
-                  </span>
+                  <span>{isLiked ? 'Liked' : 'Like'}</span>
                 </button>
               </div>
 
               <button
                 onClick={downloadRoast}
-                className="flex items-center space-x-1 px-3 py-1.5 rounded-full bg-white/10 text-gray-300 hover:bg-white/20 transition-all duration-200"
+                className="flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500/20 to-green-500/20 text-emerald-300 hover:from-emerald-500/30 hover:to-green-500/30 hover:text-emerald-200 transition-all duration-300 font-medium text-sm border border-emerald-400/30 shadow-lg shadow-emerald-500/10 transform hover:scale-105"
               >
-                <Download size={14} />
-                <span className="text-xs font-medium">Download</span>
+                <Download size={16} />
+                <span>Download</span>
               </button>
             </div>
 
-            <div className="space-y-3">
-              <div className="flex space-x-3">
+            <div className="space-y-4">
+              <div className="flex space-x-4">
                 <button
                   onClick={generateAnother}
-                  className="flex-1 bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-semibold py-3 rounded-lg transition duration-200 flex items-center justify-center space-x-2 shadow-lg"
+                  className="flex-1 bg-gradient-to-r from-purple-500 via-purple-600 to-indigo-600 hover:from-purple-600 hover:via-purple-700 hover:to-indigo-700 text-white font-bold py-4 rounded-xl transition-all duration-300 flex items-center justify-center space-x-3 shadow-lg hover:shadow-purple-500/25 hover:shadow-xl transform hover:scale-[1.02] border border-purple-400/20"
                 >
-                  <RefreshCw size={18} />
+                  <RefreshCw size={20} />
                   <span>Roast Again</span>
                 </button>
 
                 <button
                   onClick={changeUser}
-                  className="flex-1 bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white font-semibold py-3 rounded-lg transition duration-200 flex items-center justify-center space-x-2 shadow-lg"
+                  className="flex-1 bg-gradient-to-r from-slate-600 via-slate-700 to-gray-700 hover:from-slate-700 hover:via-slate-800 hover:to-gray-800 text-white font-bold py-4 rounded-xl transition-all duration-300 flex items-center justify-center space-x-3 shadow-lg hover:shadow-slate-500/25 hover:shadow-xl transform hover:scale-[1.02] border border-slate-400/20"
                 >
                   <span>New User</span>
                 </button>
               </div>
 
-              <div className="flex space-x-3">
-                <div className="relative w-full">
+              <div className="flex space-x-4">
+                <button
+                  onClick={() => {
+                    navigator.clipboard.writeText(roastData.roast)
+                    showAlert(
+                      'success',
+                      'Copied!',
+                      'Roast copied to clipboard',
+                      2000,
+                    )
+                  }}
+                  className="flex-1 bg-gradient-to-r from-blue-500 via-blue-600 to-cyan-600 hover:from-blue-600 hover:via-blue-700 hover:to-cyan-700 text-white font-semibold py-3.5 rounded-xl transition-all duration-300 flex items-center justify-center space-x-2 shadow-lg hover:shadow-blue-500/25 hover:shadow-xl transform hover:scale-[1.02] border border-blue-400/20"
+                >
+                  <Copy size={18} />
+                  <span>Copy Text</span>
+                </button>
+
+                <div className="relative">
                   <button
                     onClick={() => setShowShareMenu(!showShareMenu)}
-                    className="w-full text-center px-4 py-2.5 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-medium rounded-lg transition duration-200 flex items-center justify-center space-x-2 text-sm shadow-md"
+                    className="px-6 py-3.5 bg-gradient-to-r from-emerald-500 via-green-600 to-teal-600 hover:from-emerald-600 hover:via-green-700 hover:to-teal-700 text-white font-semibold rounded-xl transition-all duration-300 flex items-center space-x-2 shadow-lg hover:shadow-emerald-500/25 hover:shadow-xl transform hover:scale-[1.02] border border-emerald-400/20"
                   >
-                    <Share2 size={16} />
+                    <Share2 size={18} />
                     <span>Share</span>
                   </button>
 
                   {showShareMenu && (
-                    <div className="absolute bottom-full mb-2 right-0 bg-white/10 backdrop-blur-lg border border-white/20 rounded-xl shadow-2xl z-50 min-w-56 overflow-hidden">
-                      <div className="p-2 space-y-1">
-                        <div className="px-3 py-2 text-xs font-semibold text-gray-300 border-b border-white/10">
-                          Share your roast
+                    <div className="absolute bottom-full mb-3 right-0 bg-black/80 backdrop-blur-xl border border-white/20 rounded-2xl shadow-2xl z-50 min-w-64 overflow-hidden">
+                      <div className="p-3 space-y-2">
+                        <div className="px-4 py-3 text-sm font-bold text-white border-b border-white/10 bg-gradient-to-r from-purple-500/20 to-blue-500/20 rounded-t-xl">
+                          🔥 Share your roast
                         </div>
 
                         <button
                           onClick={shareToTwitter}
-                          className="w-full text-left px-3 py-2.5 text-white hover:bg-white/10 rounded-lg transition duration-200 flex items-center space-x-3"
+                          className="w-full text-left px-4 py-3.5 text-white hover:bg-gradient-to-r hover:from-white/10 hover:to-white/5 rounded-xl transition-all duration-300 flex items-center space-x-4 group border border-transparent hover:border-white/10"
                         >
-                          <div className="w-7 h-7 bg-black rounded-lg flex items-center justify-center">
-                            <span className="text-white text-sm font-bold">
+                          <div className="w-9 h-9 bg-black rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                            <span className="text-white text-lg font-bold">
                               𝕏
                             </span>
                           </div>
                           <div className="flex-1">
-                            <span className="text-sm font-medium">Twitter</span>
-                            <p className="text-xs text-gray-400">Share on X</p>
+                            <span className="text-sm font-semibold block">
+                              Twitter
+                            </span>
+                            <p className="text-xs text-gray-400">
+                              Share on X platform
+                            </p>
                           </div>
-                          <ExternalLink size={12} className="text-gray-400" />
+                          <ExternalLink
+                            size={14}
+                            className="text-gray-400 group-hover:text-white transition-colors"
+                          />
                         </button>
 
                         <button
                           onClick={shareToLinkedIn}
-                          className="w-full text-left px-3 py-2.5 text-white hover:bg-white/10 rounded-lg transition duration-200 flex items-center space-x-3"
+                          className="w-full text-left px-4 py-3.5 text-white hover:bg-gradient-to-r hover:from-white/10 hover:to-white/5 rounded-xl transition-all duration-300 flex items-center space-x-4 group border border-transparent hover:border-white/10"
                         >
-                          <div className="w-7 h-7 bg-blue-600 rounded-lg flex items-center justify-center">
-                            <Linkedin size={14} className="text-white" />
+                          <div className="w-9 h-9 bg-gradient-to-r from-blue-600 to-blue-700 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                            <Linkedin size={16} className="text-white" />
                           </div>
                           <div className="flex-1">
-                            <span className="text-sm font-medium">
+                            <span className="text-sm font-semibold block">
                               LinkedIn
                             </span>
                             <p className="text-xs text-gray-400">
                               Professional network
                             </p>
                           </div>
-                          <ExternalLink size={12} className="text-gray-400" />
-                        </button>
-
-                        <button
-                          onClick={shareToFacebook}
-                          className="w-full text-left px-3 py-2.5 text-white hover:bg-white/10 rounded-lg transition duration-200 flex items-center space-x-3"
-                        >
-                          <div className="w-7 h-7 bg-blue-700 rounded-lg flex items-center justify-center">
-                            <Facebook size={14} className="text-white" />
-                          </div>
-                          <div className="flex-1">
-                            <span className="text-sm font-medium">
-                              Facebook
-                            </span>
-                            <p className="text-xs text-gray-400">
-                              Share with friends
-                            </p>
-                          </div>
-                          <ExternalLink size={12} className="text-gray-400" />
+                          <ExternalLink
+                            size={14}
+                            className="text-gray-400 group-hover:text-white transition-colors"
+                          />
                         </button>
 
                         <button
                           onClick={shareToWhatsApp}
-                          className="w-full text-left px-3 py-2.5 text-white hover:bg-white/10 rounded-lg transition duration-200 flex items-center space-x-3"
+                          className="w-full text-left px-4 py-3.5 text-white hover:bg-gradient-to-r hover:from-white/10 hover:to-white/5 rounded-xl transition-all duration-300 flex items-center space-x-4 group border border-transparent hover:border-white/10"
                         >
-                          <div className="w-7 h-7 bg-green-500 rounded-lg flex items-center justify-center">
-                            <MessageCircle size={14} className="text-white" />
+                          <div className="w-9 h-9 bg-gradient-to-r from-green-500 to-green-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                            <MessageCircle size={16} className="text-white" />
                           </div>
                           <div className="flex-1">
-                            <span className="text-sm font-medium">
+                            <span className="text-sm font-semibold block">
                               WhatsApp
                             </span>
                             <p className="text-xs text-gray-400">
                               Send to contacts
                             </p>
                           </div>
-                          <ExternalLink size={12} className="text-gray-400" />
-                        </button>
-
-                        <button
-                          onClick={shareViaEmail}
-                          className="w-full text-left px-3 py-2.5 text-white hover:bg-white/10 rounded-lg transition duration-200 flex items-center space-x-3"
-                        >
-                          <div className="w-7 h-7 bg-red-500 rounded-lg flex items-center justify-center">
-                            <Mail size={14} className="text-white" />
-                          </div>
-                          <div className="flex-1">
-                            <span className="text-sm font-medium">Email</span>
-                            <p className="text-xs text-gray-400">
-                              Send via email
-                            </p>
-                          </div>
-                          <ExternalLink size={12} className="text-gray-400" />
+                          <ExternalLink
+                            size={14}
+                            className="text-gray-400 group-hover:text-white transition-colors"
+                          />
                         </button>
 
                         <button
                           onClick={shareToInstagram}
-                          className="w-full text-left px-3 py-2.5 text-white hover:bg-white/10 rounded-lg transition duration-200 flex items-center space-x-3"
+                          className="w-full text-left px-4 py-3.5 text-white hover:bg-gradient-to-r hover:from-white/10 hover:to-white/5 rounded-xl transition-all duration-300 flex items-center space-x-4 group border border-transparent hover:border-white/10"
                         >
-                          <div className="w-7 h-7 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
-                            <Camera size={14} className="text-white" />
+                          <div className="w-9 h-9 bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                            <Camera size={16} className="text-white" />
                           </div>
                           <div className="flex-1">
-                            <span className="text-sm font-medium">
+                            <span className="text-sm font-semibold block">
                               Instagram
                             </span>
                             <p className="text-xs text-gray-400">
                               Copy for stories
                             </p>
                           </div>
-                          <Copy size={12} className="text-gray-400" />
+                          <Copy
+                            size={14}
+                            className="text-gray-400 group-hover:text-white transition-colors"
+                          />
                         </button>
 
-                        <div className="border-t border-white/10 mt-2 pt-2">
+                        <div className="border-t border-white/10 mt-3 pt-3">
                           <button
                             onClick={copyLink}
-                            className="w-full text-left px-3 py-2.5 text-white hover:bg-white/10 rounded-lg transition duration-200 flex items-center space-x-3"
+                            className="w-full text-left px-4 py-3.5 text-white hover:bg-gradient-to-r hover:from-white/10 hover:to-white/5 rounded-xl transition-all duration-300 flex items-center space-x-4 group border border-transparent hover:border-white/10"
                           >
-                            <div className="w-7 h-7 bg-gray-600 rounded-lg flex items-center justify-center">
-                              <Link size={14} className="text-white" />
+                            <div className="w-9 h-9 bg-gradient-to-r from-gray-600 to-gray-700 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                              <Link size={16} className="text-white" />
                             </div>
                             <div className="flex-1">
-                              <span className="text-sm font-medium">
+                              <span className="text-sm font-semibold block">
                                 Copy Link
                               </span>
                               <p className="text-xs text-gray-400">
                                 Share anywhere
                               </p>
                             </div>
-                            <Copy size={12} className="text-gray-400" />
+                            <Copy
+                              size={14}
+                              className="text-gray-400 group-hover:text-white transition-colors"
+                            />
                           </button>
 
                           <button
                             onClick={takeScreenshot}
-                            className="w-full text-left px-3 py-2.5 text-white hover:bg-white/10 rounded-lg transition duration-200 flex items-center space-x-3"
+                            className="w-full text-left px-4 py-3.5 text-white hover:bg-gradient-to-r hover:from-white/10 hover:to-white/5 rounded-xl transition-all duration-300 flex items-center space-x-4 group border border-transparent hover:border-white/10"
                           >
-                            <div className="w-7 h-7 bg-purple-600 rounded-lg flex items-center justify-center">
-                              <Share2 size={14} className="text-white" />
+                            <div className="w-9 h-9 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                              <Share2 size={16} className="text-white" />
                             </div>
                             <div className="flex-1">
-                              <span className="text-sm font-medium">
+                              <span className="text-sm font-semibold block">
                                 More Options
                               </span>
                               <p className="text-xs text-gray-400">
                                 Native sharing
                               </p>
                             </div>
-                            <ExternalLink size={12} className="text-gray-400" />
+                            <ExternalLink
+                              size={14}
+                              className="text-gray-400 group-hover:text-white transition-colors"
+                            />
                           </button>
                         </div>
                       </div>
