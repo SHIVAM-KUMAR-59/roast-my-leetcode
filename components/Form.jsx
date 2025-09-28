@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   X,
   AlertCircle,
@@ -16,8 +16,163 @@ import {
   ExternalLink,
   Linkedin,
   Link,
+  Database,
+  Brain,
+  Zap,
 } from 'lucide-react'
 import Footer from './Footer'
+
+// Progressive Loading Component
+const ProgressiveLoading = ({ isVisible, onComplete }) => {
+  const [currentStep, setCurrentStep] = useState(0)
+  const [progress, setProgress] = useState(0)
+
+  const loadingSteps = [
+    {
+      icon: Database,
+      title: 'Fetching LeetCode Data',
+      subtitle: 'Analyzing your coding profile...',
+      duration: 2000,
+      progressEnd: 35,
+      message: '📊 Scanning your LeetCode shame...',
+    },
+    {
+      icon: Brain,
+      title: 'AI Processing',
+      subtitle: 'Crafting the perfect roast...',
+      duration: 2500,
+      progressEnd: 80,
+      message: '🧠 AI is judging your code choices...',
+    },
+    {
+      icon: Zap,
+      title: 'Finalizing Roast',
+      subtitle: 'Adding the brutal finishing touches...',
+      duration: 1000,
+      progressEnd: 100,
+      message: '🔥 Preparing maximum damage...',
+    },
+  ]
+
+  useEffect(() => {
+    if (!isVisible) {
+      setCurrentStep(0)
+      setProgress(0)
+      return
+    }
+
+    let stepIndex = 0
+    let intervalId
+
+    const runStep = () => {
+      if (stepIndex >= loadingSteps.length) {
+        setTimeout(() => {
+          onComplete?.()
+        }, 500)
+        return
+      }
+
+      const step = loadingSteps[stepIndex]
+      const startProgress =
+        stepIndex === 0 ? 0 : loadingSteps[stepIndex - 1].progressEnd
+      const stepDuration = step.duration
+      const progressRange = step.progressEnd - startProgress
+
+      setCurrentStep(stepIndex)
+
+      let stepElapsed = 0
+      intervalId = setInterval(() => {
+        stepElapsed += 50
+        const stepProgress = Math.min(stepElapsed / stepDuration, 1)
+        const currentProgress = startProgress + progressRange * stepProgress
+
+        setProgress(Math.round(currentProgress))
+
+        if (stepElapsed >= stepDuration) {
+          clearInterval(intervalId)
+          stepIndex++
+          setTimeout(runStep, 200)
+        }
+      }, 50)
+    }
+
+    runStep()
+
+    return () => {
+      if (intervalId) {
+        clearInterval(intervalId)
+      }
+    }
+  }, [isVisible, onComplete])
+
+  if (!isVisible) return null
+
+  const currentStepData = loadingSteps[currentStep] || loadingSteps[0]
+  const IconComponent = currentStepData.icon
+
+  return (
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center">
+      <div className="bg-white/10 backdrop-blur-lg border border-white/20 rounded-2xl p-8 text-center max-w-md w-full mx-4">
+        {/* Animated Icon */}
+        <div className="relative mb-6">
+          <div className="w-16 h-16 bg-purple-500/20 rounded-full flex items-center justify-center mx-auto">
+            <IconComponent
+              size={32}
+              className={`text-purple-400 ${
+                currentStep === 1 ? 'animate-pulse' : 'animate-spin'
+              }`}
+            />
+          </div>
+          {progress === 100 && (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <CheckCircle
+                size={32}
+                className="text-green-400 animate-bounce"
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Step Title */}
+        <h3 className="text-white font-semibold text-xl mb-2">
+          {currentStepData.title}
+        </h3>
+
+        {/* Step Subtitle */}
+        <p className="text-gray-300 text-sm mb-6">{currentStepData.subtitle}</p>
+
+        {/* Progress Bar */}
+        <div className="w-full bg-white/10 rounded-full h-2 mb-4 overflow-hidden">
+          <div
+            className="h-full bg-gradient-to-r from-purple-500 to-pink-500 transition-all duration-200 ease-out rounded-full"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+
+        {/* Progress Text */}
+        <div className="flex justify-between text-xs text-gray-400 mb-6">
+          <span>Progress</span>
+          <span>{progress}%</span>
+        </div>
+
+        {/* Step Indicators */}
+        <div className="flex justify-center space-x-2 mb-4">
+          {loadingSteps.map((_, index) => (
+            <div
+              key={index}
+              className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                index <= currentStep ? 'bg-purple-400 scale-110' : 'bg-white/20'
+              }`}
+            />
+          ))}
+        </div>
+
+        {/* Fun Messages */}
+        <div className="text-xs text-gray-400">{currentStepData.message}</div>
+      </div>
+    </div>
+  )
+}
 
 const Form = () => {
   const [formData, setFormData] = useState({
@@ -314,13 +469,6 @@ const Form = () => {
                 </>
               )}
             </button>
-
-            {loading && (
-              <div className="text-center text-gray-300 text-sm">
-                <p>🔥 Preparing your savage roast...</p>
-                <p className="text-xs mt-1">This may take 5-10 seconds</p>
-              </div>
-            )}
           </div>
         ) : (
           <div className="space-y-6">
@@ -528,27 +676,6 @@ const Form = () => {
                               className="text-gray-400 group-hover:text-white transition-colors"
                             />
                           </button>
-
-                          <button
-                            onClick={takeScreenshot}
-                            className="w-full text-left px-4 py-3.5 text-white hover:bg-gradient-to-r hover:from-white/10 hover:to-white/5 rounded-xl transition-all duration-300 flex items-center space-x-4 group border border-transparent hover:border-white/10"
-                          >
-                            <div className="w-9 h-9 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg">
-                              <Share2 size={16} className="text-white" />
-                            </div>
-                            <div className="flex-1">
-                              <span className="text-sm font-semibold block">
-                                More Options
-                              </span>
-                              <p className="text-xs text-gray-400">
-                                Native sharing
-                              </p>
-                            </div>
-                            <ExternalLink
-                              size={14}
-                              className="text-gray-400 group-hover:text-white transition-colors"
-                            />
-                          </button>
                         </div>
                       </div>
                     </div>
@@ -560,6 +687,12 @@ const Form = () => {
         )}
         <Footer />
       </div>
+
+      {/* Progressive Loading Component */}
+      <ProgressiveLoading
+        isVisible={loading}
+        onComplete={() => setLoading(false)}
+      />
 
       {alert && (
         <div className="fixed top-4 right-4 z-50 animate-in slide-in-from-right-full duration-300">
@@ -597,23 +730,6 @@ const Form = () => {
                 <X size={16} />
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {loading && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 flex items-center justify-center">
-          <div className="bg-white/10 backdrop-blur-lg border border-white/20 rounded-2xl p-8 text-center">
-            <Loader2
-              size={48}
-              className="animate-spin text-purple-400 mx-auto mb-4"
-            />
-            <h3 className="text-white font-semibold text-lg mb-2">
-              Generating Your Roast
-            </h3>
-            <p className="text-gray-300 text-sm">
-              Our AI is cooking up something brutal... 🔥
-            </p>
           </div>
         </div>
       )}
