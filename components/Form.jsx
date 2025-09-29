@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   X,
   AlertCircle,
@@ -12,20 +12,22 @@ import {
   MessageCircle,
   Copy,
   Download,
-  Heart,
-  ExternalLink,
   Linkedin,
   Link,
   Database,
   Brain,
   Zap,
+  Sparkles,
+  Code,
 } from 'lucide-react'
 import Footer from './Footer'
 
-// Progressive Loading Component
+// Enhanced Progressive Loading Component
 const ProgressiveLoading = ({ isVisible, onComplete }) => {
   const [currentStep, setCurrentStep] = useState(0)
   const [progress, setProgress] = useState(0)
+  const [particles, setParticles] = useState([])
+  const canvasRef = useRef(null)
 
   const loadingSteps = [
     {
@@ -35,6 +37,7 @@ const ProgressiveLoading = ({ isVisible, onComplete }) => {
       duration: 2000,
       progressEnd: 35,
       message: '📊 Scanning your LeetCode shame...',
+      color: 'from-blue-500 to-cyan-500',
     },
     {
       icon: Brain,
@@ -43,6 +46,7 @@ const ProgressiveLoading = ({ isVisible, onComplete }) => {
       duration: 2500,
       progressEnd: 80,
       message: '🧠 AI is judging your code choices...',
+      color: 'from-purple-500 to-pink-500',
     },
     {
       icon: Zap,
@@ -51,8 +55,46 @@ const ProgressiveLoading = ({ isVisible, onComplete }) => {
       duration: 1000,
       progressEnd: 100,
       message: '🔥 Preparing maximum damage...',
+      color: 'from-orange-500 to-red-500',
     },
   ]
+
+  // Particle animation effect
+  useEffect(() => {
+    if (!isVisible) return
+
+    const generateParticles = () => {
+      const newParticles = []
+      for (let i = 0; i < 20; i++) {
+        newParticles.push({
+          id: i,
+          x: Math.random() * 400,
+          y: Math.random() * 300,
+          size: Math.random() * 3 + 1,
+          speedX: (Math.random() - 0.5) * 2,
+          speedY: (Math.random() - 0.5) * 2,
+          opacity: Math.random() * 0.5 + 0.2,
+        })
+      }
+      setParticles(newParticles)
+    }
+
+    generateParticles()
+
+    const animateParticles = () => {
+      setParticles((prev) =>
+        prev.map((particle) => ({
+          ...particle,
+          x: (particle.x + particle.speedX + 400) % 400,
+          y: (particle.y + particle.speedY + 300) % 300,
+          opacity: Math.sin(Date.now() * 0.001 + particle.id) * 0.3 + 0.4,
+        })),
+      )
+    }
+
+    const particleInterval = setInterval(animateParticles, 50)
+    return () => clearInterval(particleInterval)
+  }, [isVisible])
 
   useEffect(() => {
     if (!isVisible) {
@@ -79,13 +121,12 @@ const ProgressiveLoading = ({ isVisible, onComplete }) => {
       const progressRange = step.progressEnd - startProgress
 
       setCurrentStep(stepIndex)
-
       let stepElapsed = 0
+
       intervalId = setInterval(() => {
         stepElapsed += 50
         const stepProgress = Math.min(stepElapsed / stepDuration, 1)
         const currentProgress = startProgress + progressRange * stepProgress
-
         setProgress(Math.round(currentProgress))
 
         if (stepElapsed >= stepDuration) {
@@ -111,67 +152,244 @@ const ProgressiveLoading = ({ isVisible, onComplete }) => {
   const IconComponent = currentStepData.icon
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center">
-      <div className="bg-white/10 backdrop-blur-lg border border-white/20 rounded-2xl p-8 text-center max-w-md w-full mx-4">
-        {/* Animated Icon */}
-        <div className="relative mb-6">
-          <div className="w-16 h-16 bg-purple-500/20 rounded-full flex items-center justify-center mx-auto">
-            <IconComponent
-              size={32}
-              className={`text-purple-400 ${
-                currentStep === 1 ? 'animate-pulse' : 'animate-spin'
-              }`}
-            />
-          </div>
-          {progress === 100 && (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <CheckCircle
-                size={32}
-                className="text-green-400 animate-bounce"
-              />
-            </div>
-          )}
-        </div>
-
-        {/* Step Title */}
-        <h3 className="text-white font-semibold text-xl mb-2">
-          {currentStepData.title}
-        </h3>
-
-        {/* Step Subtitle */}
-        <p className="text-gray-300 text-sm mb-6">{currentStepData.subtitle}</p>
-
-        {/* Progress Bar */}
-        <div className="w-full bg-white/10 rounded-full h-2 mb-4 overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-purple-500 to-pink-500 transition-all duration-200 ease-out rounded-full"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-
-        {/* Progress Text */}
-        <div className="flex justify-between text-xs text-gray-400 mb-6">
-          <span>Progress</span>
-          <span>{progress}%</span>
-        </div>
-
-        {/* Step Indicators */}
-        <div className="flex justify-center space-x-2 mb-4">
-          {loadingSteps.map((_, index) => (
+    <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center">
+      <div className="bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-xl border border-white/20 rounded-3xl p-8 text-center max-w-md w-full mx-4 relative overflow-hidden">
+        {/* Animated Background Particles */}
+        <div className="absolute inset-0 overflow-hidden">
+          {particles.map((particle) => (
             <div
-              key={index}
-              className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                index <= currentStep ? 'bg-purple-400 scale-110' : 'bg-white/20'
-              }`}
+              key={particle.id}
+              className="absolute w-1 h-1 bg-white rounded-full"
+              style={{
+                left: `${particle.x}px`,
+                top: `${particle.y}px`,
+                opacity: particle.opacity,
+                transform: `scale(${particle.size})`,
+              }}
             />
           ))}
         </div>
 
-        {/* Fun Messages */}
-        <div className="text-xs text-gray-400">{currentStepData.message}</div>
+        {/* Animated Background Gradient */}
+        <div
+          className={`absolute inset-0 bg-gradient-to-br ${currentStepData.color} opacity-10 animate-pulse`}
+        />
+
+        {/* Main Content */}
+        <div className="relative z-10">
+          {/* Enhanced Animated Icon */}
+          <div className="relative mb-8">
+            <div
+              className={`w-20 h-20 bg-gradient-to-br ${currentStepData.color} opacity-20 rounded-full flex items-center justify-center mx-auto relative overflow-hidden`}
+            >
+              {/* Rotating ring */}
+              <div className="absolute inset-0 border-2 border-transparent border-t-white/30 rounded-full animate-spin" />
+              <div
+                className="absolute inset-2 border border-transparent border-t-white/20 rounded-full animate-spin"
+                style={{
+                  animationDirection: 'reverse',
+                  animationDuration: '3s',
+                }}
+              />
+
+              <IconComponent
+                size={36}
+                className={`text-white z-10 ${
+                  currentStep === 1
+                    ? 'animate-pulse'
+                    : currentStep === 2
+                    ? 'animate-bounce'
+                    : 'animate-spin'
+                }`}
+              />
+            </div>
+
+            {/* Success checkmark overlay */}
+            {progress === 100 && (
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center animate-ping">
+                  <CheckCircle
+                    size={36}
+                    className="text-green-400 animate-bounce"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Sparkle effects */}
+            <div className="absolute -top-2 -right-2">
+              <Sparkles size={16} className="text-yellow-400 animate-pulse" />
+            </div>
+            <div className="absolute -bottom-2 -left-2">
+              <Code
+                size={14}
+                className="text-blue-400 animate-pulse"
+                style={{ animationDelay: '0.5s' }}
+              />
+            </div>
+          </div>
+
+          {/* Enhanced Step Title with typing effect */}
+          <h3 className="text-white font-bold text-2xl mb-3 animate-pulse">
+            {currentStepData.title}
+          </h3>
+
+          {/* Step Subtitle */}
+          <p className="text-gray-300 text-sm mb-8 animate-fade-in">
+            {currentStepData.subtitle}
+          </p>
+
+          {/* Enhanced Progress Bar */}
+          <div className="w-full bg-white/10 rounded-full h-3 mb-4 overflow-hidden relative">
+            <div
+              className={`h-full bg-gradient-to-r ${currentStepData.color} transition-all duration-300 ease-out rounded-full relative`}
+              style={{ width: `${progress}%` }}
+            >
+              {/* Animated shine effect */}
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-pulse" />
+            </div>
+          </div>
+
+          {/* Progress Text with enhanced styling */}
+          <div className="flex justify-between text-sm text-gray-300 mb-8 font-medium">
+            <span>Progress</span>
+            <span className="text-white font-bold">{progress}%</span>
+          </div>
+
+          {/* Enhanced Step Indicators */}
+          <div className="flex justify-center space-x-3 mb-6">
+            {loadingSteps.map((step, index) => (
+              <div key={index} className="flex flex-col items-center space-y-2">
+                <div
+                  className={`w-3 h-3 rounded-full transition-all duration-500 ${
+                    index < currentStep
+                      ? 'bg-green-400 scale-125 shadow-lg shadow-green-400/50'
+                      : index === currentStep
+                      ? `bg-gradient-to-r ${step.color} scale-110 animate-pulse shadow-lg`
+                      : 'bg-white/20 scale-100'
+                  }`}
+                />
+                <div
+                  className={`w-1 h-1 rounded-full transition-all duration-300 ${
+                    index <= currentStep ? 'bg-white/60' : 'bg-white/20'
+                  }`}
+                />
+              </div>
+            ))}
+          </div>
+
+          {/* Enhanced Fun Messages */}
+          <div className="text-sm text-gray-300 bg-black/20 rounded-lg p-3 border border-white/10">
+            <span className="animate-pulse">{currentStepData.message}</span>
+          </div>
+
+          {/* Loading dots animation */}
+          <div className="flex justify-center space-x-1 mt-4">
+            {[0, 1, 2].map((i) => (
+              <div
+                key={i}
+                className="w-2 h-2 bg-white/40 rounded-full animate-bounce"
+                style={{ animationDelay: `${i * 0.2}s` }}
+              />
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   )
+}
+
+// Screenshot utility function
+const createRoastImage = (roastData) => {
+  return new Promise((resolve) => {
+    const canvas = document.createElement('canvas')
+    const ctx = canvas.getContext('2d')
+
+    // Set canvas size
+    canvas.width = 800
+    canvas.height = 600
+
+    // Create gradient background
+    const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height)
+    gradient.addColorStop(0, '#1a1a2e')
+    gradient.addColorStop(0.5, '#16213e')
+    gradient.addColorStop(1, '#0f3460')
+
+    ctx.fillStyle = gradient
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+
+    // Add decorative elements
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)'
+    for (let i = 0; i < 20; i++) {
+      const x = Math.random() * canvas.width
+      const y = Math.random() * canvas.height
+      const radius = Math.random() * 3 + 1
+      ctx.beginPath()
+      ctx.arc(x, y, radius, 0, Math.PI * 2)
+      ctx.fill()
+    }
+
+    // Add border
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)'
+    ctx.lineWidth = 2
+    ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40)
+
+    // Add title
+    ctx.fillStyle = '#ffffff'
+    ctx.font = 'bold 32px Arial'
+    ctx.textAlign = 'center'
+    ctx.fillText('🔥 LeetCode Roast 🔥', canvas.width / 2, 80)
+
+    // Add username
+    ctx.fillStyle = '#a855f7'
+    ctx.font = 'bold 24px Arial'
+    ctx.fillText(`@${roastData.username}`, canvas.width / 2, 120)
+
+    // Add roast text with word wrapping
+    ctx.fillStyle = '#ffffff'
+    ctx.font = '18px Arial'
+    ctx.textAlign = 'left'
+
+    const maxWidth = canvas.width - 80
+    const lineHeight = 28
+    const words = roastData.roast.split(' ')
+    let line = ''
+    let y = 180
+
+    for (let n = 0; n < words.length; n++) {
+      const testLine = line + words[n] + ' '
+      const metrics = ctx.measureText(testLine)
+      const testWidth = metrics.width
+
+      if (testWidth > maxWidth && n > 0) {
+        ctx.fillText(line, 40, y)
+        line = words[n] + ' '
+        y += lineHeight
+      } else {
+        line = testLine
+      }
+    }
+    ctx.fillText(line, 40, y)
+
+    // Add footer
+    ctx.fillStyle = '#6b7280'
+    ctx.font = '14px Arial'
+    ctx.textAlign = 'center'
+    ctx.fillText(
+      'Get your roast at https://roast-my-leetcode.vercel.app',
+      canvas.width / 2,
+      canvas.height - 40,
+    )
+
+    // Convert to blob
+    canvas.toBlob(
+      (blob) => {
+        resolve(blob)
+      },
+      'image/png',
+      0.9,
+    )
+  })
 }
 
 const Form = () => {
@@ -190,7 +408,6 @@ const Form = () => {
   const showAlert = (type, title, message, duration = 5000) => {
     const alertId = Date.now()
     setAlert({ id: alertId, type, title, message })
-
     setTimeout(() => {
       setAlert((prev) => (prev?.id === alertId ? null : prev))
     }, duration)
@@ -291,60 +508,91 @@ const Form = () => {
     )
   }
 
-  const shareToTwitter = () => {
-    const text = `Just got roasted on my LeetCode skills! 🔥\n\n"${roastData.roast}"\n\nCheck your own roast at:`
-    const url = window.location.href
-    const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-      text,
-    )}&url=${encodeURIComponent(url)}`
-    window.open(twitterUrl, '_blank')
-    showAlert(
-      'success',
-      'Shared to Twitter!',
-      'Your roast is being shared! 🐦',
-      3000,
-    )
-    setShowShareMenu(false)
-  }
+  // Enhanced sharing functions with image generation
+  const shareWithImage = async (platform) => {
+    try {
+      showAlert(
+        'info',
+        'Creating Image...',
+        'Generating your roast image...',
+        2000,
+      )
 
-  const shareToLinkedIn = () => {
-    const text = `Just got an honest review of my coding skills! 😅\n\n"${roastData.roast}"\n\nSometimes we need brutal honesty to improve! 💪`
-    const url = window.location.href
-    const linkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
-      url,
-    )}&summary=${encodeURIComponent(text)}`
-    window.open(linkedinUrl, '_blank')
-    showAlert(
-      'success',
-      'Shared to LinkedIn!',
-      'Professional roasting! 💼',
-      3000,
-    )
-    setShowShareMenu(false)
-  }
+      const imageBlob = await createRoastImage(roastData)
 
-  const shareToWhatsApp = () => {
-    const text = `🔥 Just got brutally roasted on my coding skills! 😅\n\n"${roastData.roast}"\n\nWant to get roasted too? Check out: ${window.location.href}`
-    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(text)}`
-    window.open(whatsappUrl, '_blank')
-    showAlert(
-      'success',
-      'Shared to WhatsApp!',
-      'Your roast is being shared! 💬',
-      3000,
-    )
-    setShowShareMenu(false)
-  }
+      if (platform === 'twitter') {
+        // For Twitter, we'll copy the image and provide instructions
+        const item = new ClipboardItem({ 'image/png': imageBlob })
+        await navigator.clipboard.write([item])
 
-  const shareToInstagram = () => {
-    const text = `🔥 Got roasted on my coding skills!\n\n"${roastData.roast}"\n\n#LeetCodeRoast #CodingLife #Programming`
-    navigator.clipboard.writeText(text)
-    showAlert(
-      'info',
-      'Text Copied!',
-      'Paste this in your Instagram story or post! 📸',
-      5000,
-    )
+        const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
+          `Just got roasted on my LeetCode skills! 🔥\n\nCheck your own roast at: ${window.location.href} \n\n(The image is copied, you can paste it here directly using CTRL/CMD + V)`,
+        )}`
+        window.open(twitterUrl, '_blank')
+        showAlert(
+          'success',
+          'Image Copied!',
+          'Image copied! Paste it in your tweet! 🐦',
+          5000,
+        )
+      } else if (platform === 'linkedin') {
+        const item = new ClipboardItem({ 'image/png': imageBlob })
+        await navigator.clipboard.write([item])
+
+        const linkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
+          window.location.href,
+        )}`
+        window.open(linkedinUrl, '_blank')
+        showAlert(
+          'success',
+          'Image Copied!',
+          'Image copied! Paste it in your LinkedIn post! 💼',
+          5000,
+        )
+      } else if (platform === 'whatsapp') {
+        const item = new ClipboardItem({ 'image/png': imageBlob })
+        await navigator.clipboard.write([item])
+        showAlert(
+          'success',
+          'Image Copied!',
+          'Image copied! Paste it in WhatsApp! 💬',
+          5000,
+        )
+      } else if (platform === 'instagram') {
+        const item = new ClipboardItem({ 'image/png': imageBlob })
+        await navigator.clipboard.write([item])
+        showAlert(
+          'success',
+          'Image Copied!',
+          'Image copied! Paste it in your Instagram story! 📸',
+          5000,
+        )
+      } else if (platform === 'download') {
+        const url = URL.createObjectURL(imageBlob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = `leetcode-roast-${roastData.username}.png`
+        document.body.appendChild(a)
+        a.click()
+        document.body.removeChild(a)
+        URL.revokeObjectURL(url)
+        showAlert(
+          'success',
+          'Downloaded!',
+          'Roast image saved to your device! 💾',
+          3000,
+        )
+      }
+    } catch (error) {
+      console.error('Error creating/sharing image:', error)
+      showAlert(
+        'error',
+        'Share Failed',
+        'Could not create image. Try copying text instead!',
+        3000,
+      )
+    }
+
     setShowShareMenu(false)
   }
 
@@ -352,32 +600,6 @@ const Form = () => {
     navigator.clipboard.writeText(window.location.href)
     showAlert('success', 'Link Copied!', 'Share the link anywhere! 🔗', 3000)
     setShowShareMenu(false)
-  }
-
-  const takeScreenshot = async () => {
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: 'My LeetCode Roast',
-          text: roastData.roast,
-          url: window.location.href,
-        })
-        showAlert('success', 'Shared!', 'Roast shared successfully! 📤', 3000)
-      } else {
-        navigator.clipboard.writeText(
-          `🔥 My LeetCode Roast:\n\n"${roastData.roast}"\n\nGet yours at: ${window.location.href}`,
-        )
-        showAlert(
-          'success',
-          'Copied!',
-          'Roast copied! Share it anywhere! 📋',
-          3000,
-        )
-      }
-      setShowShareMenu(false)
-    } catch (error) {
-      showAlert('error', 'Share Failed', 'Try copying the text instead!', 3000)
-    }
   }
 
   const toggleLike = () => {
@@ -391,21 +613,7 @@ const Form = () => {
   }
 
   const downloadRoast = () => {
-    const content = `🔥 LeetCode Roast for @${roastData.username}\n\n"${
-      roastData.roast
-    }"\n\nGenerated at: ${new Date().toLocaleString()}\nFrom: ${
-      window.location.href
-    }`
-    const blob = new Blob([content], { type: 'text/plain' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `leetcode-roast-${roastData.username}.txt`
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    URL.revokeObjectURL(url)
-    showAlert('success', 'Downloaded!', 'Roast saved to your device! 💾', 3000)
+    shareWithImage('download')
   }
 
   return (
@@ -515,7 +723,7 @@ const Form = () => {
               className="flex w-full items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500/20 to-green-500/20 text-emerald-300 hover:from-emerald-500/30 hover:to-green-500/30 hover:text-emerald-200 transition-all duration-300 font-medium text-sm border border-emerald-400/30 shadow-lg shadow-emerald-500/10 transform hover:scale-105"
             >
               <Download size={16} />
-              <span>Download</span>
+              <span>Download Image</span>
             </button>
 
             <div className="space-y-4">
@@ -566,11 +774,11 @@ const Form = () => {
                     <div className="absolute bottom-full mb-3 right-0 bg-black/80 backdrop-blur-xl border border-white/20 rounded-2xl shadow-2xl z-50 min-w-64 overflow-hidden">
                       <div className="p-3 space-y-2">
                         <div className="px-4 py-3 text-sm font-bold text-white border-b border-white/10 bg-gradient-to-r from-purple-500/20 to-blue-500/20 rounded-t-xl">
-                          🔥 Share your roast
+                          🔥 Share your roast image
                         </div>
 
                         <button
-                          onClick={shareToTwitter}
+                          onClick={() => shareWithImage('twitter')}
                           className="w-full text-left px-4 py-3.5 text-white hover:bg-gradient-to-r hover:from-white/10 hover:to-white/5 rounded-xl transition-all duration-300 flex items-center space-x-4 group border border-transparent hover:border-white/10"
                         >
                           <div className="w-9 h-9 bg-black rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg">
@@ -583,17 +791,17 @@ const Form = () => {
                               Twitter
                             </span>
                             <p className="text-xs text-gray-400">
-                              Share on X platform
+                              Share image on X
                             </p>
                           </div>
-                          <ExternalLink
+                          <Camera
                             size={14}
                             className="text-gray-400 group-hover:text-white transition-colors"
                           />
                         </button>
 
                         <button
-                          onClick={shareToLinkedIn}
+                          onClick={() => shareWithImage('linkedin')}
                           className="w-full text-left px-4 py-3.5 text-white hover:bg-gradient-to-r hover:from-white/10 hover:to-white/5 rounded-xl transition-all duration-300 flex items-center space-x-4 group border border-transparent hover:border-white/10"
                         >
                           <div className="w-9 h-9 bg-gradient-to-r from-blue-600 to-blue-700 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg">
@@ -604,17 +812,17 @@ const Form = () => {
                               LinkedIn
                             </span>
                             <p className="text-xs text-gray-400">
-                              Professional network
+                              Professional image share
                             </p>
                           </div>
-                          <ExternalLink
+                          <Camera
                             size={14}
                             className="text-gray-400 group-hover:text-white transition-colors"
                           />
                         </button>
 
                         <button
-                          onClick={shareToWhatsApp}
+                          onClick={() => shareWithImage('whatsapp')}
                           className="w-full text-left px-4 py-3.5 text-white hover:bg-gradient-to-r hover:from-white/10 hover:to-white/5 rounded-xl transition-all duration-300 flex items-center space-x-4 group border border-transparent hover:border-white/10"
                         >
                           <div className="w-9 h-9 bg-gradient-to-r from-green-500 to-green-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg">
@@ -625,17 +833,17 @@ const Form = () => {
                               WhatsApp
                             </span>
                             <p className="text-xs text-gray-400">
-                              Send to contacts
+                              Send image to contacts
                             </p>
                           </div>
-                          <ExternalLink
+                          <Camera
                             size={14}
                             className="text-gray-400 group-hover:text-white transition-colors"
                           />
                         </button>
 
                         <button
-                          onClick={shareToInstagram}
+                          onClick={() => shareWithImage('instagram')}
                           className="w-full text-left px-4 py-3.5 text-white hover:bg-gradient-to-r hover:from-white/10 hover:to-white/5 rounded-xl transition-all duration-300 flex items-center space-x-4 group border border-transparent hover:border-white/10"
                         >
                           <div className="w-9 h-9 bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg">
@@ -646,10 +854,10 @@ const Form = () => {
                               Instagram
                             </span>
                             <p className="text-xs text-gray-400">
-                              Copy for stories
+                              Copy image for stories
                             </p>
                           </div>
-                          <Copy
+                          <Camera
                             size={14}
                             className="text-gray-400 group-hover:text-white transition-colors"
                           />
@@ -685,15 +893,17 @@ const Form = () => {
             </div>
           </div>
         )}
+
         <Footer />
       </div>
 
-      {/* Progressive Loading Component */}
+      {/* Enhanced Progressive Loading Component */}
       <ProgressiveLoading
         isVisible={loading}
         onComplete={() => setLoading(false)}
       />
 
+      {/* Enhanced Alert System */}
       {alert && (
         <div className="fixed top-4 right-4 z-50 animate-in slide-in-from-right-full duration-300">
           <div
@@ -717,12 +927,10 @@ const Form = () => {
                   <Flame size={20} className="text-blue-400 mt-0.5" />
                 )}
               </div>
-
               <div className="flex-1 min-w-0">
                 <h4 className="font-semibold text-sm">{alert.title}</h4>
                 <p className="text-xs mt-1 opacity-90">{alert.message}</p>
               </div>
-
               <button
                 onClick={closeAlert}
                 className="flex-shrink-0 text-gray-400 hover:text-white transition-colors"
