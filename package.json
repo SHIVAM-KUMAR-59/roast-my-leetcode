@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma generate",
-    "build:full": "prisma generate && prisma migrate deploy && next build --turbopack"
+    "build:full": "prisma generate && prisma db push && next build --turbopack"
   },
   "dependencies": {
     "@prisma/client": "^6.16.2",
