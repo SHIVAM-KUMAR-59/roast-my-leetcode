@@ -1,4 +1,5 @@
 import { prisma } from '@/config/prismaClient'
+import crypto from 'crypto'
 
 const LEETCODE_GRAPHQL = 'https://leetcode.com/graphql'
 
@@ -421,31 +422,26 @@ export default async function handler(req, res) {
     const result = await generateUniqueRoast(userData, recentRoasts)
 
     // Save to database (non-blocking)
-    setImmediate(async () => {
-      try {
-        let user = await prisma.user.findUnique({
-          where: { username_platform: { username, platform } },
-        })
 
-        if (!user) {
-          await prisma.user.create({
-            data: {
-              username,
-              platform,
-              roasts: { create: { text: result.roast } },
-            },
-          })
-        } else {
-          await prisma.roast.create({
-            data: {
-              text: result.roast,
-              userId: user.id,
-            },
-          })
-        }
-      } catch (dbError) {
-        console.error('DB error:', dbError.message)
-      }
+    const roastSeed = crypto
+      .createHash('md5')
+      .update(result.roast)
+      .digest('hex')
+
+    await prisma.user.upsert({
+      where: { username_platform: { username, platform } },
+      update: {
+        roasts: {
+          create: { text: result.roast, seed: roastSeed },
+        },
+      },
+      create: {
+        username,
+        platform,
+        roasts: {
+          create: { text: result.roast, seed: roastSeed },
+        },
+      },
     })
 
     const totalTime = Date.now() - startTime
