@@ -1,17 +1,12 @@
 import { prisma } from '@/config/prismaClient'
 
 const LEETCODE_GRAPHQL = 'https://leetcode.com/graphql'
-const HUGGING_FACE_API_KEY = process.env.HUGGING_FACE_API_KEY
 
-// Fastest models only - prioritized by speed
-const FAST_MODELS = [
-  'gpt2', // Fastest, most reliable
-  'openai-community/gpt2', // Backup
-]
+// Use Groq (fastest free option) or OpenRouter
+const USE_GROQ = true // Switch to false to use OpenRouter instead
+const GROQ_API_KEY = process.env.GROQ_API_KEY
+const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY
 
-const MODEL_NAME = process.env.HUGGING_FACE_MODEL_NAME || FAST_MODELS[0]
-
-// Conservative LeetCode query - only public fields that definitely work
 const BASE_LEETCODE_QUERY = `
   query userPublicProfile($username: String!) {
     matchedUser(username: $username) {
@@ -36,7 +31,6 @@ const BASE_LEETCODE_QUERY = `
   }
 `
 
-// Enhanced query with additional fields (fallback if base fails)
 const ENHANCED_LEETCODE_QUERY = `
   query userPublicProfile($username: String!) {
     matchedUser(username: $username) {
@@ -69,206 +63,228 @@ const ENHANCED_LEETCODE_QUERY = `
   }
 `
 
-// Dynamic prompt building blocks for maximum variety
-const ROAST_STYLES = [
-  'brutally savage',
-  'hilariously roast',
-  'mercilessly mock',
-  'creatively destroy',
-  'savagely criticize',
-  'comedically obliterate',
-  'ruthlessly demolish',
-  'viciously tear apart',
-  'cleverly annihilate',
-  'harshly ridicule',
-  'devastatingly critique',
-  'brutally expose',
+// Constraint-based prompt structures for maximum variety
+const PROMPT_STRUCTURES = [
+  {
+    instruction:
+      'Start with a sarcastic question, then destroy them with facts',
+    template: (data) =>
+      `You're a savage coding mentor. Start with a sarcastic question about ${data.username}'s skills, then brutally roast them based on these facts: ${data.problemsSolved} problems (${data.easyCount} easy, ${data.mediumCount} medium, ${data.hardCount} hard), ${data.submissionRatio}% success rate. Keep it to 2-3 sentences.`,
+  },
+  {
+    instruction: 'Use a metaphor comparing them to something pathetic',
+    template: (data) =>
+      `Compare ${data.username} to something embarrassingly easy or pathetic based on their stats: ${data.problemsSolved} total problems with ${data.hardCount} hard problems and ${data.submissionRatio}% success rate. Make it creative and brutal. 2-3 sentences.`,
+  },
+  {
+    instruction: "Write it as a disappointed mentor's feedback",
+    template: (data) =>
+      `You're ${data.username}'s disappointed coding mentor. Give them brutally honest feedback about their ${data.problemsSolved} problems (${data.easyPercent}% easy), ${data.hardCount} hard problems, and ${data.submissionRatio}% success rate. Be savage but sound like you care (you don't). 2-3 sentences.`,
+  },
+  {
+    instruction: 'Make it sound like a news headline exposing their mediocrity',
+    template: (data) =>
+      `Write a satirical news headline and brief article exposing ${data.username}'s coding mediocrity: ${data.problemsSolved} problems, but ${data.easyCount} are easy and only ${data.hardCount} are hard. Success rate: ${data.submissionRatio}%. Make it funny and brutal. 2-3 sentences.`,
+  },
+  {
+    instruction:
+      'Use the structure: Observation → Evidence → Brutal conclusion',
+    template: (data) =>
+      `Roast ${data.username} using this structure: First observe their pattern, cite evidence (${data.problemsSolved} problems, ${data.easyPercent}% easy, ${data.hardCount} hard, ${data.submissionRatio}% success), then deliver a brutal conclusion. 2-3 sentences.`,
+  },
+  {
+    instruction: 'Start with fake praise that turns into a savage insult',
+    template: (data) =>
+      `Give ${data.username} sarcastic praise about their ${data.problemsSolved} problems solved, then flip it into a savage roast by revealing ${data.easyPercent}% are easy, only ${data.hardCount} are hard, and ${data.submissionRatio}% success rate. Make the transition brutal. 2-3 sentences.`,
+  },
+  {
+    instruction: 'Compare their stats to something absurdly easy',
+    template: (data) =>
+      `Compare ${data.username}'s achievement of ${data.problemsSolved} problems (${data.hardCount} hard problems, ${data.submissionRatio}% success) to something absurdly easy that's still more impressive. Be creative and savage. 2-3 sentences.`,
+  },
+  {
+    instruction: 'Write it like a 1-star product review',
+    template: (data) =>
+      `Write a savage 1-star review of ${data.username} as a developer. Mention their ${data.problemsSolved} problems with only ${data.hardCount} hard ones, ${data.submissionRatio}% success rate, and why you'd never hire them. Make it funny. 2-3 sentences.`,
+  },
+  {
+    instruction: 'Roast them like a stand-up comedian',
+    template: (data) =>
+      `You're a stand-up comedian roasting ${data.username}'s coding journey. Mock their ${data.problemsSolved} problems (${data.easyPercent}% easy!), ${data.hardCount} hard problems, and ${data.submissionRatio}% success rate. Make it conversational and brutal. 2-3 sentences.`,
+  },
+  {
+    instruction: "Write as if they're in denial about their skill level",
+    template: (data) =>
+      `${data.username} thinks they're skilled but has ${data.problemsSolved} problems with ${data.easyPercent}% easy and only ${data.hardCount} hard. Success rate: ${data.submissionRatio}%. Roast their delusion brutally. 2-3 sentences.`,
+  },
 ]
 
-const ROAST_ANGLES = [
-  'coding incompetence',
-  'algorithmic weakness',
-  'problem-solving failures',
-  'skill delusions',
-  'programming mediocrity',
-  'technical inadequacy',
-  'learning stagnation',
-  'comfort zone addiction',
-  'challenge avoidance',
-  'growth resistance',
-  'difficulty denial',
-  'progression paralysis',
-  'skill inflation',
-  'competency confusion',
-  'mastery misconception',
-  'expertise exaggeration',
-]
-
-const ROAST_CONTEXTS = [
-  'like a disappointed tech interviewer',
-  'as a coding bootcamp dropout',
-  'like a failed software engineer',
-  'as someone who gave up on growth',
-  'like a coding tutorial victim',
-  'as an algorithm avoider',
-  'like a perpetual beginner',
-  'as a complexity coward',
-  'like a skill collector without depth',
-  'as a badge hoarder',
-  'like a ranking obsessed amateur',
-  'as a problem picker not solver',
-]
-
-const ROAST_STRUCTURES = [
-  "Analyze {username}'s pathetic stats: {stats}. Now {style} their {angle} {context}:",
-  '{context}, {style} {username} who thinks {stats} makes them skilled. Target their {angle}:',
-  '{style} {username} {context} - they have {stats}. Focus on their {angle} with no mercy:',
-  '{username} {context} with these embarrassing numbers: {stats}. {style} their {angle} creatively:',
-  'Programming roast for {username}: {stats} screams mediocrity. {style} them about their {angle}:',
-  'Coding reality check: {username} has {stats}. {style} their {angle} {context} with brutal honesty:',
-  'Technical assessment of {username}: {stats} reveals their {angle}. {style} them {context}:',
-  "{username}'s coding journey analysis: {stats}. Time to {style} their {angle} {context}:",
-]
-
-const DATA_PERSPECTIVES = [
-  '{problemsSolved} total problems with {difficultyRatio} and {submissionRatio}% success rate',
-  '{easyCount} easy, {mediumCount} medium, {hardCount} hard problems - clearly avoiding challenges',
-  'ranked "{ranking}" with {badges} badges but weakness in {weakestAreas}',
-  '{submissionRatio}% success rate using {languages} for mostly easy problems',
-  '{problemsSolved} problems solved, {difficultyRatio}, skilled in {skills}',
-  "{hardCount} hard problems out of {problemsSolved} total - that's embarrassing",
-  '{badges} badges collected but still struggles with {weakestAreas}',
-  '{languages} preference with {easyCount}/{mediumCount}/{hardCount} difficulty distribution',
-]
-
-// Calculate similarity between two strings (simple word overlap)
+// Calculate similarity between roasts
 function calculateSimilarity(text1, text2) {
-  const words1 = text1.toLowerCase().match(/\w+/g) || []
-  const words2 = text2.toLowerCase().match(/\w+/g) || []
+  const normalize = (text) =>
+    text
+      .toLowerCase()
+      .replace(/[^\w\s]/g, '')
+      .trim()
+  const norm1 = normalize(text1)
+  const norm2 = normalize(text2)
+
+  // Check for obvious substring matches
+  if (
+    norm1.includes(norm2.substring(0, 40)) ||
+    norm2.includes(norm1.substring(0, 40))
+  ) {
+    return 0.85
+  }
+
+  const words1 = norm1.split(/\s+/)
+  const words2 = norm2.split(/\s+/)
   const set1 = new Set(words1)
   const set2 = new Set(words2)
   const intersection = new Set([...set1].filter((x) => set2.has(x)))
   const union = new Set([...set1, ...set2])
+
   return intersection.size / union.size
 }
 
-// Check if generated roast is too similar to recent ones
-function isTooSimilar(newRoast, recentRoasts, threshold = 0.4) {
+function isTooSimilar(newRoast, recentRoasts, threshold = 0.3) {
   return recentRoasts.some(
     (recent) => calculateSimilarity(newRoast, recent.text) > threshold,
   )
 }
 
-// Generate completely unique prompt with timestamp and random elements
-function generateUniquePrompt(userData, recentRoasts) {
-  const timestamp = Date.now()
-  const randomSeed = Math.floor(Math.random() * 1000000)
+// Generate roast using Groq (free and fast)
+async function generateWithGroq(userData, promptStructure) {
+  const prompt = promptStructure.template(userData)
 
-  // Use timestamp and random seed to ensure different combinations
-  const styleIndex = (timestamp + randomSeed) % ROAST_STYLES.length
-  const angleIndex = (timestamp + randomSeed + 17) % ROAST_ANGLES.length
-  const contextIndex = (timestamp + randomSeed + 31) % ROAST_CONTEXTS.length
-  const structureIndex = (timestamp + randomSeed + 47) % ROAST_STRUCTURES.length
-  const dataIndex = (timestamp + randomSeed + 71) % DATA_PERSPECTIVES.length
+  try {
+    const response = await fetch(
+      'https://api.groq.com/openai/v1/chat/completions',
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${GROQ_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'llama-3.3-70b-versatile', // Fast and smart
+          messages: [
+            {
+              role: 'system',
+              content:
+                'You are a savage, witty coding mentor who roasts developers with creative humor. Keep responses to 2-3 sentences max. Be brutal but funny.',
+            },
+            {
+              role: 'user',
+              content: prompt,
+            },
+          ],
+          temperature: 1.4,
+          max_tokens: 150,
+          top_p: 0.9,
+        }),
+      },
+    )
 
-  const style = ROAST_STYLES[styleIndex]
-  const angle = ROAST_ANGLES[angleIndex]
-  const context = ROAST_CONTEXTS[contextIndex]
-  const structure = ROAST_STRUCTURES[structureIndex]
-  const dataTemplate = DATA_PERSPECTIVES[dataIndex]
+    if (!response.ok) throw new Error(`Groq API error: ${response.status}`)
 
-  // Fill in data template
-  const stats = dataTemplate
-    .replace('{problemsSolved}', userData.problemsSolved)
-    .replace('{difficultyRatio}', userData.difficultyRatio)
-    .replace('{submissionRatio}', userData.submissionRatio)
-    .replace('{easyCount}', userData.easyCount)
-    .replace('{mediumCount}', userData.mediumCount)
-    .replace('{hardCount}', userData.hardCount)
-    .replace('{ranking}', userData.ranking)
-    .replace('{badges}', userData.badges)
-    .replace('{weakestAreas}', userData.weakestAreas)
-    .replace('{languages}', userData.languages)
-    .replace('{skills}', userData.skills)
-
-  // Create final prompt with all variables filled
-  const prompt = structure
-    .replace('{username}', userData.username)
-    .replace('{style}', style)
-    .replace('{angle}', angle)
-    .replace('{context}', context)
-    .replace('{stats}', stats)
-
-  return {
-    prompt,
-    signature: `${styleIndex}-${angleIndex}-${contextIndex}-${structureIndex}-${dataIndex}-${randomSeed}`,
+    const data = await response.json()
+    return data.choices[0].message.content.trim()
+  } catch (error) {
+    console.error('Groq generation failed:', error.message)
+    return null
   }
 }
 
-// Enhanced fallback generator with extreme variety
-function generateAdvancedFallback(userData, signature) {
-  const {
-    username,
-    problemsSolved,
-    difficultyRatio,
-    submissionRatio,
-    easyCount,
-    mediumCount,
-    hardCount,
-    badges,
-    weakestAreas,
-    languages,
-    ranking,
-    skills,
-  } = userData
+// Generate roast using OpenRouter (alternative)
+async function generateWithOpenRouter(userData, promptStructure) {
+  const prompt = promptStructure.template(userData)
 
-  // Use signature to select fallback style
-  const signatureParts = signature.split('-').map(Number)
-  const fallbackIndex = signatureParts.reduce((a, b) => a + b, 0) % 20
+  try {
+    const response = await fetch(
+      'https://openrouter.ai/api/v1/chat/completions',
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${OPENROUTER_API_KEY}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': 'https://roast-my-leetcode.app', // Replace with your domain
+        },
+        body: JSON.stringify({
+          model: 'google/gemma-2-9b-it:free', // Free tier
+          messages: [
+            {
+              role: 'user',
+              content: prompt,
+            },
+          ],
+          temperature: 1.3,
+          max_tokens: 150,
+        }),
+      },
+    )
 
-  const advancedFallbacks = [
-    `${username}, your coding journey is like a sad movie: ${problemsSolved} problems, ${difficultyRatio}, but you're still afraid of ${weakestAreas}! That ${submissionRatio}% success rate screams "I give up easily!" Even my grandmother's calculator has better problem-solving skills!`,
+    if (!response.ok)
+      throw new Error(`OpenRouter API error: ${response.status}`)
 
-    `Breaking: Local developer ${username} thinks ${hardCount} hard problems makes them elite! With ${easyCount} easy problems dominating their profile, they're basically the participation trophy of programming. ${languages} can't save you from algorithmic embarrassment!`,
+    const data = await response.json()
+    return data.choices[0].message.content.trim()
+  } catch (error) {
+    console.error('OpenRouter generation failed:', error.message)
+    return null
+  }
+}
 
-    `${username}'s technical resume: ${problemsSolved} problems solved (mostly baby-level), ranked "${ranking}", ${badges} badges of mediocrity. Your weakness in ${weakestAreas} is just the tip of the iceberg! I've seen coding bootcamp dropouts with more ambition!`,
+// Main generation function with retries
+async function generateUniqueRoast(userData, recentRoasts) {
+  const maxAttempts = 5
 
-    `Alert: ${username} discovered the easy problem section and never left! ${easyCount} easy vs ${hardCount} hard problems tells the whole story. That ${submissionRatio}% success rate? Even random guessing would be more impressive!`,
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    // Pick a random prompt structure (different each time)
+    const structureIndex = (Date.now() + attempt * 7) % PROMPT_STRUCTURES.length
+    const promptStructure = PROMPT_STRUCTURES[structureIndex]
 
-    `${username}'s programming analysis: ${difficultyRatio} and thinks listing "${skills}" makes them skilled! Using ${languages} for simple problems is like claiming to be a chef because you can microwave instant noodles!`,
+    // Generate roast
+    let roast = null
+    if (USE_GROQ && GROQ_API_KEY) {
+      roast = await generateWithGroq(userData, promptStructure)
+    } else if (OPENROUTER_API_KEY) {
+      roast = await generateWithOpenRouter(userData, promptStructure)
+    }
 
-    `Roast diagnosis for ${username}: Terminal comfort zone syndrome! ${problemsSolved} problems but runs from anything harder than FizzBuzz. ${badges} badges can't hide the fact that ${weakestAreas} makes you panic!`,
+    // Check if unique
+    if (roast && roast.length > 30 && !isTooSimilar(roast, recentRoasts)) {
+      return {
+        roast,
+        attempt: attempt + 1,
+        method: USE_GROQ ? 'groq' : 'openrouter',
+      }
+    }
 
-    `${username} flexing ${badges} badges like they mean something! With ${hardCount} hard problems and ${submissionRatio}% success rate, you're the coding equivalent of a motivational poster - looks impressive but accomplishes nothing meaningful!`,
+    console.log(
+      `Attempt ${attempt + 1} - roast too similar or invalid, retrying...`,
+    )
+  }
 
-    `Professional assessment: ${username} has ${problemsSolved} problems under their belt but the difficulty breakdown is embarrassing! ${difficultyRatio} screams "I peaked in tutorials!" Your ${languages} preference shows consistently poor judgment!`,
+  // Fallback
+  return {
+    roast: generateFallbackRoast(userData),
+    attempt: maxAttempts,
+    method: 'fallback',
+  }
+}
 
-    `${username}'s coding reality check: Ranked "${ranking}" with a profile that screams amateur hour! ${easyCount} easy problems, ${mediumCount} medium problems, ${hardCount} hard problems - that's not growth, that's stagnation with statistics!`,
+// Simple fallback if all else fails
+function generateFallbackRoast(userData) {
+  const fallbacks = [
+    `${userData.username}, ${userData.problemsSolved} problems with ${userData.easyPercent}% easy? Even a coding tutorial villain has higher standards. That ${userData.hardCount} hard problems out of ${userData.problemsSolved} total is basically a cry for help!`,
 
-    `Technical confession time: ${username} thinks ${submissionRatio}% success rate is impressive when it's mostly easy problems! Your struggle with ${weakestAreas} is visible from space! Even Stack Overflow is embarrassed for you!`,
+    `Breaking: Local developer ${userData.username} discovers the easy section, never leaves. ${userData.hardCount} hard problems, ${userData.submissionRatio}% success rate - that's not a profile, that's a comfort zone with a database entry!`,
 
-    `${username}, your coding stats read like a cautionary tale: ${problemsSolved} problems solved but ${difficultyRatio}. Using ${languages} doesn't make you a polyglot when you can't handle basic algorithms!`,
-
-    `Programming intervention needed: ${username} has ${badges} badges but avoids ${weakestAreas} like it's toxic waste! That ${easyCount}/${mediumCount}/${hardCount} split shows someone who gave up on intellectual growth years ago!`,
-
-    `${username}'s developer journey: Started coding, solved ${easyCount} easy problems, got comfortable, forgot to grow. Now sits at ${submissionRatio}% success rate wondering why leetcode feels impossible!`,
-
-    `Code quality assessment: ${username} lists "${skills}" as skills but has the problem-solving pattern of someone who learned programming from YouTube shorts! ${hardCount} hard problems? That's not even trying!`,
-
-    `${username}, congratulations on discovering the easiest 20% of programming! With ${difficultyRatio} and weakness in ${weakestAreas}, you've mastered the art of intellectual cowardice!`,
-
-    `Brutal honesty time: ${username} thinks ${problemsSolved} problems makes them experienced! That ${submissionRatio}% success rate on mostly baby problems is like bragging about winning at tic-tac-toe against toddlers!`,
-
-    `${username}'s technical profile screams "peaked early, stayed there!" ${badges} badges of participation, ranked "${ranking}" in the land of the perpetually confused. Your ${languages} skills are as shallow as your problem selection!`,
-
-    `Reality check for ${username}: ${easyCount} easy problems vs ${hardCount} hard problems isn't just statistics - it's a character assessment! Your avoidance of ${weakestAreas} shows you've chosen comfort over competence!`,
-
-    `${username}, your coding journey is the programming equivalent of never leaving the kiddie pool! ${problemsSolved} problems solved, ${difficultyRatio}, but complexity makes you run faster than bad code at runtime!`,
-
-    `Final verdict on ${username}: ${submissionRatio}% success rate using ${languages} for elementary problems while listing "${skills}" as expertise. That's not programming - that's professional procrastination with syntax highlighting!`,
+    `${userData.username}'s coding journey: Step 1: Solve ${userData.easyCount} easy problems. Step 2: Think you're elite. Step 3: Avoid growth forever. Success rate: ${userData.submissionRatio}% (somehow still disappointing).`,
   ]
 
-  return advancedFallbacks[fallbackIndex]
+  return fallbacks[Date.now() % fallbacks.length]
 }
 
 function analyzeUserData(platformResponse) {
@@ -277,70 +293,34 @@ function analyzeUserData(platformResponse) {
   const languages = platformResponse.languageProblemCount || []
   const badges = platformResponse.badges || []
 
-  // 1️⃣ Total solved by difficulty
   const easyCount =
-    submitStats.acSubmissionNum?.find((stat) => stat.difficulty === 'Easy')
-      ?.count || 0
+    submitStats.acSubmissionNum?.find((s) => s.difficulty === 'Easy')?.count ||
+    0
   const mediumCount =
-    submitStats.acSubmissionNum?.find((stat) => stat.difficulty === 'Medium')
+    submitStats.acSubmissionNum?.find((s) => s.difficulty === 'Medium')
       ?.count || 0
   const hardCount =
-    submitStats.acSubmissionNum?.find((stat) => stat.difficulty === 'Hard')
-      ?.count || 0
-
+    submitStats.acSubmissionNum?.find((s) => s.difficulty === 'Hard')?.count ||
+    0
   const totalSolved = easyCount + mediumCount + hardCount
 
-  // 2️⃣ Total attempts
   const totalAttempts =
-    submitStats.totalSubmissionNum?.reduce(
-      (sum, stat) => sum + stat.count,
-      0,
-    ) || totalSolved
-
+    submitStats.totalSubmissionNum?.reduce((sum, s) => sum + s.count, 0) ||
+    totalSolved
   const successRate =
     totalAttempts > 0 ? Math.round((totalSolved / totalAttempts) * 100) : 0
-
-  // 3️⃣ Language analysis
-  const topLanguages =
-    languages.length > 0
-      ? languages
-          .sort((a, b) => b.problemsSolved - a.problemsSolved)
-          .slice(0, 3)
-          .map((lang) => lang.languageName)
-          .join(', ')
-      : 'Unknown languages'
-
-  // 4️⃣ Weakness analysis
-  let weaknessAnalysis = 'all areas'
-  if (hardCount === 0 && mediumCount < 5) {
-    weaknessAnalysis = 'anything beyond easy problems'
-  } else if (hardCount < 3) {
-    weaknessAnalysis = 'hard problems and complex algorithms'
-  } else if (easyCount > mediumCount * 3) {
-    weaknessAnalysis = 'progressing beyond comfort zone'
-  }
-
-  // 5️⃣ Skills analysis
-  const skillsList = profile.skillTags?.slice(0, 5)?.join(', ') || 'None listed'
 
   return {
     username: platformResponse.username,
     problemsSolved: totalSolved,
-    skills: skillsList,
-    ranking: profile.ranking || 'Unranked (probably for good reason)',
-    languages: topLanguages,
-    weakestAreas: weaknessAnalysis,
-    submissionRatio: successRate,
     easyCount,
     mediumCount,
     hardCount,
+    easyPercent:
+      totalSolved > 0 ? Math.round((easyCount / totalSolved) * 100) : 0,
+    submissionRatio: successRate,
+    ranking: profile.ranking || 'Unranked',
     badges: badges.length || 0,
-    hasRealName: !!(profile.realName && profile.realName.trim()),
-    hasAboutMe: !!(profile.aboutMe && profile.aboutMe.trim()),
-    difficultyRatio:
-      totalSolved > 0
-        ? `${Math.round((easyCount / totalSolved) * 100)}% easy`
-        : '0% solved',
   }
 }
 
@@ -352,7 +332,6 @@ export default async function handler(req, res) {
   }
 
   const startTime = Date.now()
-  console.log('Starting enhanced roast generation...')
 
   try {
     let { username, platform } = req.body
@@ -365,38 +344,34 @@ export default async function handler(req, res) {
 
     platform = platform || 'leetcode'
 
-    if (!HUGGING_FACE_API_KEY) {
+    // Check API key
+    if (!GROQ_API_KEY && !OPENROUTER_API_KEY) {
       return res.status(500).json({
-        message: 'Hugging Face API key not configured',
+        message:
+          'No AI API key configured. Set GROQ_API_KEY or OPENROUTER_API_KEY',
         success: false,
       })
     }
 
-    // 1️⃣ Fetch recent roasts for similarity checking
+    // Fetch recent roasts
     let recentRoasts = []
     try {
       recentRoasts = await prisma.roast.findMany({
-        where: {
-          user: { username, platform },
-        },
+        where: { user: { username, platform } },
         orderBy: { createdAt: 'desc' },
-        take: 20, // Check more roasts for better uniqueness
+        take: 15,
         select: { text: true },
       })
     } catch (dbError) {
-      console.log('DB query failed, proceeding without recent roasts check')
+      console.log('DB query failed:', dbError.message)
     }
 
-    // 2️⃣ Fetch LeetCode data
-    const leetcodeStartTime = Date.now()
-    let platformResponse = null
-    let queryUsed = 'base'
-
+    // Fetch LeetCode data
     const leetcodeController = new AbortController()
     const leetcodeTimeout = setTimeout(() => leetcodeController.abort(), 5000)
 
+    let platformResponse = null
     try {
-      console.log('Trying enhanced LeetCode query...')
       let response = await fetch(LEETCODE_GRAPHQL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -410,7 +385,6 @@ export default async function handler(req, res) {
       let data = await response.json()
 
       if (data.errors || !data.data?.matchedUser) {
-        console.log('Enhanced query failed, trying base query...')
         response = await fetch(LEETCODE_GRAPHQL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -420,145 +394,33 @@ export default async function handler(req, res) {
           }),
           signal: leetcodeController.signal,
         })
-
         data = await response.json()
-        queryUsed = 'base'
-      } else {
-        queryUsed = 'enhanced'
       }
 
       clearTimeout(leetcodeTimeout)
       platformResponse = data.data?.matchedUser
 
-      console.log(
-        `LeetCode fetch (${queryUsed}): ${Date.now() - leetcodeStartTime}ms`,
-      )
-
       if (!platformResponse) {
-        return res
-          .status(404)
-          .json({ message: 'User not found on LeetCode', success: false })
+        return res.status(404).json({
+          message: 'User not found on LeetCode',
+          success: false,
+        })
       }
-    } catch (leetcodeError) {
+    } catch (error) {
       clearTimeout(leetcodeTimeout)
-      console.error('LeetCode fetch failed:', leetcodeError.message)
-      return res
-        .status(404)
-        .json({ message: 'Failed to fetch LeetCode profile', success: false })
+      return res.status(404).json({
+        message: 'Failed to fetch LeetCode profile',
+        success: false,
+      })
     }
 
-    // 3️⃣ Analyze user data
+    // Analyze user data
     const userData = analyzeUserData(platformResponse)
 
-    // 4️⃣ Generate unique roast with multiple attempts for uniqueness
-    const aiStartTime = Date.now()
-    let roast = null
-    let attempts = 0
-    const maxAttempts = 5
+    // Generate unique roast
+    const result = await generateUniqueRoast(userData, recentRoasts)
 
-    while (!roast && attempts < maxAttempts) {
-      attempts++
-
-      // Generate unique prompt
-      const { prompt, signature } = generateUniquePrompt(userData, recentRoasts)
-      console.log(`Attempt ${attempts} with signature: ${signature}`)
-
-      // Try AI generation
-      for (const modelName of [
-        MODEL_NAME,
-        ...FAST_MODELS.filter((m) => m !== MODEL_NAME),
-      ]) {
-        try {
-          const modelURL = `https://api-inference.huggingface.co/models/${modelName}`
-
-          const controller = new AbortController()
-          const timeout = setTimeout(() => controller.abort(), 8000)
-
-          const roastResponse = await fetch(modelURL, {
-            method: 'POST',
-            headers: {
-              Authorization: `Bearer ${HUGGING_FACE_API_KEY}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              inputs: prompt,
-              parameters: {
-                max_length: 160,
-                temperature: 1.4 + attempts * 0.1, // Increase randomness with each attempt
-                do_sample: true,
-                top_p: 0.8 - attempts * 0.05, // Adjust diversity
-                top_k: 70 + attempts * 10,
-                repetition_penalty: 1.5 + attempts * 0.1,
-                pad_token_id: 50256,
-                typical_p: 0.85,
-              },
-            }),
-            signal: controller.signal,
-          })
-
-          clearTimeout(timeout)
-
-          if (roastResponse.ok) {
-            const roastData = await roastResponse.json()
-
-            if (
-              !roastData.error &&
-              roastData.length > 0 &&
-              roastData[0].generated_text
-            ) {
-              let generatedText = roastData[0].generated_text
-                .replace(prompt, '')
-                .trim()
-
-              if (generatedText && generatedText.length > 25) {
-                const sentences = generatedText
-                  .split(/[.!?]+/)
-                  .filter((s) => s.trim().length > 15)
-                  .slice(0, 3)
-
-                if (sentences.length > 0) {
-                  let candidateRoast = sentences.join('. ').trim()
-                  if (!candidateRoast.match(/[.!?]$/)) {
-                    candidateRoast += '!'
-                  }
-
-                  // Check similarity with recent roasts
-                  if (!isTooSimilar(candidateRoast, recentRoasts)) {
-                    roast = candidateRoast
-                    console.log(
-                      `AI generation success with ${modelName} (attempt ${attempts}): ${
-                        Date.now() - aiStartTime
-                      }ms`,
-                    )
-                    break
-                  } else {
-                    console.log(
-                      `Generated roast too similar to recent ones, trying again...`,
-                    )
-                  }
-                }
-              }
-            }
-          }
-        } catch (modelError) {
-          console.log(`Model ${modelName} failed: ${modelError.message}`)
-          continue
-        }
-      }
-
-      if (roast) break
-    }
-
-    // 5️⃣ Use advanced fallback if all AI attempts failed or were too similar
-    if (!roast || roast.length < 25) {
-      const { signature } = generateUniquePrompt(userData, recentRoasts)
-      roast = generateAdvancedFallback(userData, signature)
-      console.log(`Used advanced fallback roast (attempt ${attempts})`)
-    }
-
-    console.log(`Total AI generation: ${Date.now() - aiStartTime}ms`)
-
-    // 6️⃣ Database operations (fire and forget)
+    // Save to database (non-blocking)
     setImmediate(async () => {
       try {
         let user = await prisma.user.findUnique({
@@ -570,39 +432,41 @@ export default async function handler(req, res) {
             data: {
               username,
               platform,
-              roasts: {
-                create: { text: roast },
-              },
+              roasts: { create: { text: result.roast } },
             },
           })
         } else {
           await prisma.roast.create({
             data: {
-              text: roast,
+              text: result.roast,
               userId: user.id,
             },
           })
         }
       } catch (dbError) {
-        console.error('DB error (non-blocking):', dbError.message)
+        console.error('DB error:', dbError.message)
       }
     })
 
     const totalTime = Date.now() - startTime
-    console.log(`Total request time: ${totalTime}ms`)
+    console.log(
+      `Total: ${totalTime}ms, Method: ${result.method}, Attempts: ${result.attempt}`,
+    )
 
     return res.status(200).json({
       success: true,
-      roast,
+      roast: result.roast,
       responseTime: totalTime,
-      attemptsUsed: attempts,
+      metadata: {
+        method: result.method,
+        attempts: result.attempt,
+      },
     })
-  } catch (err) {
-    console.error('Handler error:', err)
+  } catch (error) {
+    console.error('Handler error:', error)
     return res.status(500).json({
       message: 'Internal server error',
       success: false,
-      responseTime: Date.now() - startTime,
     })
   }
 }
