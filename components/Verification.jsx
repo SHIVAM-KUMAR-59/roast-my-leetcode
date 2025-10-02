@@ -1,6 +1,6 @@
 import React from 'react'
 
-const Verification = ({ setEmail, submitForm }) => {
+const Verification = ({ setEmail, setPassword, submitForm }) => {
   return (
     <main className="min-h-screen  py-12 px-4">
       <div className="max-w-5xl xl:max-w-6xl mx-auto">
@@ -25,6 +25,12 @@ const Verification = ({ setEmail, submitForm }) => {
                   placeholder="Enter your email"
                   className="w-full bg-transparent border border-gray-700/ rounded-lg py-2 px-4 focus:outline-none focus:border-blue-500"
                   onChange={(e) => setEmail(e.target.value)}
+                />
+                <input
+                  type="text"
+                  placeholder="Enter your password"
+                  className="w-full bg-transparent border border-gray-700/ rounded-lg py-2 px-4 focus:outline-none focus:border-blue-500"
+                  onChange={(e) => setPassword(e.target.value)}
                 />
                 <button
                   type="submit"

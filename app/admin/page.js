@@ -5,16 +5,23 @@ import React, { useState } from 'react'
 
 const Page = () => {
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [isVerified, setIsVerified] = useState(false)
   const submitForm = () => {
     if (!email || email === '') {
       alert('Please enter your email')
     }
-    if (email === process.env.NEXT_PUBLIC_ADMIN_EMAIL) {
+    if (!password || password === '') {
+      alert('Please enter your password')
+    }
+    if (
+      email === process.env.NEXT_PUBLIC_ADMIN_EMAIL &&
+      password === process.env.NEXT_PUBLIC_ADMIN_PASSWORD
+    ) {
       setIsVerified(true)
       alert('Email verified')
     } else {
-      alert('Invalid email')
+      alert('Invalid email or password')
     }
   }
   return (
@@ -22,7 +29,11 @@ const Page = () => {
       {isVerified ? (
         <Admin />
       ) : (
-        <Verification setEmail={setEmail} submitForm={submitForm} />
+        <Verification
+          setEmail={setEmail}
+          setPassword={setPassword}
+          submitForm={submitForm}
+        />
       )}
     </>
   )
